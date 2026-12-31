@@ -14,5 +14,5 @@ jobs:
           node-version: 22
       - run: node build.cjs
       - run: git diff --exit-code
-      - run: node --test test.cjs
+      - run: node --test test.cjs scripts/community.test.cjs
       - run: python3 -m unittest discover -s integrations

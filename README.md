@@ -46,3 +46,17 @@ For the unpackaged VS Code extension, run `code --extensionDevelopmentPath="$PWD
 This independent tool checks completed exchanges. It flags pending calls and repeated IDs. An error result still counts as a reply. Streaming, raw MCP JSON-RPC, other server tools, full JSON Schema and API acceptance are outside scope. See [Anthropic’s tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use).
 
 [Roadmap](ROADMAP.md) · [MIT License](LICENSE) © 2026 FX Studio Mumbai
+
+## Make your first contribution
+
+[Pick a beginner issue](https://github.com/fxstudiomumbai/turncheck/contribute) · [Follow the first-run walkthrough](CONTRIBUTING.md) · [See community progress](COMMUNITY.md)
+
+With Node.js 20+ installed, clone your fork and run `node cli.cjs examples/order.json` from the repository root. Expect one ordering issue. Compare with `node cli.cjs examples/good.json`. No packages or API key needed.
+
+### Thanks to our community
+
+We credit external pull request authors here after their first merge.
+
+<!-- credits -->
+The first merged community pull request will appear here.
+<!-- credits -->
