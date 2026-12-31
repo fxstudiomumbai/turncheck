@@ -16,14 +16,14 @@ details{padding:15px 0;border-block:1px solid #cdd6cc;margin-bottom:16px}
 summary{cursor:pointer;font-weight:600}label{font-size:13px}input[type=number]{display:block;border:1px solid #c4cec8;width:130px;font:15px monospace;padding:8px;border-radius:6px;margin-top:4px}
 output{font:22px monospace}article{min-width:0}#tools{margin-top:14px}
 @media(max-width:740px){nav div{margin:0}header small{display:none}article{padding:14px}button,select{padding:9px}#pairs span{max-width:100%}}
-</style>
+#preview:focus-visible{outline:2px solid #175449;outline-offset:2px}</style>
 <main><header><b><i>⇄</i> Turncheck <strong>2.0</strong></b><a href="https://github.com/fxstudiomumbai/turncheck/issues" target="_blank" rel="noopener noreferrer">Contribute ↗</a><small>● LOCAL ONLY &nbsp; / &nbsp; FX Studio Mumbai</small></header>
 <h1>Trace your tool calls.</h1><p>Match Claude tool calls to their results, inspect MCP exchanges and catch request errors before sending.</p>
 <nav><select id="mode" aria-label="Validation mode"><option value="pairs">Pairing only</option><option value="request">Request basics</option></select><select id="examples" aria-label="Load example"><option value="">Load example…</option><option value="missing">Missing result</option><option value="order">Wrong block order</option><option value="good">Valid parallel calls</option><option value="mcp">MCP exchange</option><option value="request">Incomplete request</option></select><div><input type="file" accept=".json" hidden id="file"><button id="format">Format</button><button id="load">Open JSON</button> <button id="save">Save diagnostics ↓</button></div></nav>
 <section><article><div class="row"><h2>Request JSON</h2><button id="clear">Clear ×</button></div>
 <textarea id="input" aria-label="Request JSON" spellcheck="false" autocomplete="off" placeholder="Paste a messages array or request object"></textarea><button id="run">Check request ↗</button></article>
 <article aria-live="polite"><div class="row"><h2 id="status">Results</h2><small id="count"></small></div><h3>CALL → RESULT</h3><div id="pairs"></div><h3>DIAGNOSTICS</h3><div id="issues"></div><div id="tools"><button id="repair" hidden>Preview order fix</button>
-<div id="review" hidden><p>Results move before text. Review before applying. Formatting can change, duplicate keys collapse and large numbers can lose precision.</p><pre id="preview"></pre><button id="apply">Apply and recheck</button> <button id="cancel">Cancel</button></div><button id="undo" hidden>Undo edit</button></div></article></section>
+<div id="review" hidden><p>Results move before text. Review before applying. Formatting can change, duplicate keys collapse and large numbers can lose precision.</p><pre id="preview" tabindex="0" role="region" aria-label="Repair preview"></pre><button id="apply">Apply and recheck</button> <button id="cancel">Cancel</button></div><button id="undo" hidden>Undo edit</button></div></article></section>
 <details><summary>Estimate token costs</summary>
 <p>Enter token counts from usage and your USD rates per million tokens. Excludes caching, tool fees and discounts.</p>
 <div class="row"><label>Input tokens<input id="it" type="number" min="0" value="10000"></label><label>Output tokens<input id="ot" type="number" min="0" value="1000"></label>
