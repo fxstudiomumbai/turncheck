@@ -1,21 +1,48 @@
-# Turncheck
+# Turncheck 2.0
 
-[Download Turncheck.html](https://github.com/fxstudiomumbai/turncheck/raw/refs/heads/main/Turncheck.html) · Runs offline without an API key.
+[Try the live app](https://fxstudiomumbai.github.io/turncheck/) · [Download the offline HTML](https://github.com/fxstudiomumbai/turncheck/raw/refs/heads/main/Turncheck.html) · [Find a task](https://github.com/fxstudiomumbai/turncheck/issues) · [Contribute](CONTRIBUTING.md)
 
-Check client tool call and result pairing in Claude Messages API request JSON. Open Turncheck.html in a browser. Start with Missing result, then choose Valid parallel calls to compare. Paste a request or open a local JSON file under 2 MB. The report uses zero-based array positions and excludes conversation values.
+Both tools replied. Why did the request fail? Open the demo and look at the second result. A text block sits between two results. **Preview order fix** moves both results to the start of the user message. Review the JSON, apply the change and recheck. Undo restores the original.
 
-## Command line
+![The inspector shows two matched calls and one block ordering issue](assets/turncheck.png)
 
-With Node.js 20+ run `node cli.cjs request.json` or pipe a JSON request to `node cli.cjs`. Exit codes are 0 for no detected issues, 1 for findings and 2 for unreadable or malformed JSON. Run `node --test test.cjs` for tests and `node build.cjs` to rebuild the standalone page. No dependencies.
+## Pick a check
 
-## Scope
+- **Pairing only** accepts a messages array or a request object. It checks client call IDs, roles, immediate replies and result ordering. It also checks paired mcp_tool_use and mcp_tool_result blocks in the same assistant message.
+- **Request basics** adds checks for model, max_tokens, first role, text and basic custom tool declarations. The [incomplete request](examples/request.json) produces two extra findings.
+- **Estimate token costs** multiplies your input and output counts by your rates per million. For 10,000 input and 1,000 output tokens at hypothetical rates of $3 and $15, the estimate is $0.045. It does not tokenize prompts or fetch prices.
 
-Accepts a messages array or a request containing one. Checks client tool_use and tool_result roles, IDs, ordering and immediately following results. Expects a completed round trip. A pending call is flagged even if a tool is still running. A tool error result counts as a reply. Server tools, streaming events, tool schema validation and API acceptance are outside scope. Never paste credentials. The UI displays tool names and IDs locally.
+Inputs stay in the browser. No API key, telemetry or third-party scripts. The hosted page still makes a normal site request. Use the downloaded file for offline work. Reports include counts, zero-based paths and fixed messages. Avoid pasting credentials. Format and repair use standard JavaScript JSON parsing, which can collapse duplicate keys and round large numbers. Keep a copy of the original.
 
-[Anthropic tool use documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)
+## Terminal
 
-Independent project by FX Studio Mumbai.
+Use Node.js 20+ from the repository root. No package installation required.
 
-## License
+```sh
+node cli.cjs examples/good.json
+node cli.cjs examples/order.json
+node cli.cjs --request examples/request.json
+```
 
-[MIT License](LICENSE) © 2026 FX Studio Mumbai.
+Pass a filename or pipe JSON to stdin. Exit code 0 means no detected issues, 1 means findings, and 2 means invalid input or usage. In CI, check a known-good fixture with the first command. See [the test workflow](.github/workflows/test.yml).
+
+## Python and VS Code previews
+
+Python 3.10+ can call the same local Node checker. The adapter accepts dictionaries and objects implementing Pydantic v2 style model_dump. Pass a complete conversation including any replies.
+
+```python
+import json
+from pathlib import Path
+from integrations.turncheck import inspect_request
+
+messages = json.loads(Path("examples/good.json").read_text())
+print(inspect_request(messages))
+```
+
+For the unpackaged VS Code extension, run `code --extensionDevelopmentPath="$PWD/integrations/vscode" .` in a POSIX shell with the VS Code CLI available. Open examples/order.json in the development window and run **Turncheck: Check Active JSON** from the Command Palette. The Output panel shows pairing diagnostics. The command has been tested with a simulated editor.
+
+## Limits
+
+This independent tool checks completed exchanges. It flags pending calls and repeated IDs. An error result still counts as a reply. Streaming, raw MCP JSON-RPC, other server tools, full JSON Schema and API acceptance are outside scope. See [Anthropic’s tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use).
+
+[Roadmap](ROADMAP.md) · [MIT License](LICENSE) © 2026 FX Studio Mumbai

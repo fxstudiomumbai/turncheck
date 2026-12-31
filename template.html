@@ -3,19 +3,59 @@
 <title>Turncheck • Tool call inspector</title>
 <style>
 *{box-sizing:border-box}body{background:#f4f3ee;color:#183632;margin:0;font:15px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:24px 4%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #ced4ce;padding-bottom:18px}b{font-size:21px;letter-spacing:-.7px}i{background:#174c43;color:#bdfa93;font: bold 20px monospace;padding:6px;border-radius:9px;margin-right:8px}small,code{font:12px monospace}small{color:#357161}h1{font:normal clamp(36px,5vw,60px)/1.08 Georgia;letter-spacing:-2px;margin:32px 0 10px}p{margin:5px 0 22px;color:#536961}button,select{font:inherit;font-weight:550;color:inherit;background:white;border:1px solid #ccd5ce;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover,select:hover{background:#e4f2df}section{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;margin:16px 0}article{background:white;border:1px solid #d6dbd5;border-radius:16px;padding:20px;min-width:0}article:first-child{background:#102e2c;color:white;display:flex;flex-direction:column}textarea{font:14px/1.55 monospace;color:#cdf0db;background:transparent;resize:vertical;width:100%;border:0;border-top:1px solid #375551;margin:16px 0;padding:14px 0;min-height:350px;flex:1}#run{background:#bdfa93;border:0;width:100%;color:#103b31;padding:13px}h2{font-size:18px;margin:0}h3{font-size:12px;letter-spacing:1.5px;margin-top:22px;color:#657871}.call{padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.warn,.pass{background:#fff1e5;padding:14px;border-radius:10px;margin:10px 0;color:#904117;font-size:14px}.pass{background:#e5f6eb;color:#18604f}code{display:block;font-weight:bold;margin-bottom:4px}footer{font-size:13px;color:#586c65}#clear{color:white;background:transparent;border:0} @media(max-width:740px){section{grid-template-columns:1fr}textarea{min-height:230px}}
+
+a{color:#175449}header a{font-size:14px}header strong{font:12px monospace;background:#d6efcb;padding:4px 8px;border-radius:6px}
+h1{font-size:clamp(38px,5vw,56px)}main{max-width:1240px}textarea{min-height:345px;font-size:13px}
+nav{justify-content:flex-start}nav div{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+select,button{font-size:14px}button:disabled{opacity:.5;cursor:default}
+#pairs small{padding:4px 8px;background:#ebf8e9;border-radius:14px}
+#pairs .lost{color:#8f370a;background:#ffede0}
+#repair{background:#174c43;color:white}#repair[hidden]{display:none}
+#preview{max-height:210px;overflow:auto;background:#f0f4ef;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:15px 0;border-block:1px solid #cdd6cc;margin-bottom:16px}
+summary{cursor:pointer;font-weight:600}label{font-size:13px}input[type=number]{display:block;border:1px solid #c4cec8;width:130px;font:15px monospace;padding:8px;border-radius:6px;margin-top:4px}
+output{font:22px monospace}article{min-width:0}#tools{margin-top:14px}
+@media(max-width:740px){nav div{margin:0}header small{display:none}article{padding:14px}button,select{padding:9px}#pairs span{max-width:100%}}
 </style>
-<main><header><b><i>⇄</i> Turncheck</b><small>● LOCAL ONLY &nbsp; / &nbsp; FX Studio Mumbai</small></header>
-<h1>Trace your tool calls.</h1><p>Check a Claude Messages API request for missing, misplaced or repeated tool results.</p>
-<nav><select id="examples" aria-label="Load example"><option value="">Load example…</option><option value="missing">Missing result</option><option value="order">Wrong block order</option><option value="good">Valid parallel calls</option></select><div><input type="file" accept=".json" hidden id="file"><button id="load">Open JSON</button> <button id="save">Save diagnostics ↓</button></div></nav>
+<main><header><b><i>⇄</i> Turncheck <strong>2.0</strong></b><a href="https://github.com/fxstudiomumbai/turncheck/issues" target="_blank" rel="noopener noreferrer">Contribute ↗</a><small>● LOCAL ONLY &nbsp; / &nbsp; FX Studio Mumbai</small></header>
+<h1>Trace your tool calls.</h1><p>Match Claude tool calls to their results, inspect MCP exchanges and catch request errors before sending.</p>
+<nav><select id="mode" aria-label="Validation mode"><option value="pairs">Pairing only</option><option value="request">Request basics</option></select><select id="examples" aria-label="Load example"><option value="">Load example…</option><option value="missing">Missing result</option><option value="order">Wrong block order</option><option value="good">Valid parallel calls</option><option value="mcp">MCP exchange</option><option value="request">Incomplete request</option></select><div><input type="file" accept=".json" hidden id="file"><button id="format">Format</button><button id="load">Open JSON</button> <button id="save">Save diagnostics ↓</button></div></nav>
 <section><article><div class="row"><h2>Request JSON</h2><button id="clear">Clear ×</button></div>
 <textarea id="input" aria-label="Request JSON" spellcheck="false" autocomplete="off" placeholder="Paste a messages array or request object"></textarea><button id="run">Check request ↗</button></article>
-<article aria-live="polite"><div class="row"><h2 id="status">Results</h2><small id="count"></small></div><h3>CALL → RESULT</h3><div id="pairs"></div><h3>DIAGNOSTICS</h3><div id="issues"></div></article></section>
-<footer>Independent developer tool · Checks client tool pairing in complete requests. A pending call at the end is flagged. Server tools and full API schema validation are outside scope. No keys or network required.</footer></main>
+<article aria-live="polite"><div class="row"><h2 id="status">Results</h2><small id="count"></small></div><h3>CALL → RESULT</h3><div id="pairs"></div><h3>DIAGNOSTICS</h3><div id="issues"></div><div id="tools"><button id="repair" hidden>Preview order fix</button>
+<div id="review" hidden><p>Results move before text. Review before applying. Formatting can change, duplicate keys collapse and large numbers can lose precision.</p><pre id="preview"></pre><button id="apply">Apply and recheck</button> <button id="cancel">Cancel</button></div><button id="undo" hidden>Undo edit</button></div></article></section>
+<details><summary>Estimate token costs</summary>
+<p>Enter token counts from usage and your USD rates per million tokens. Excludes caching, tool fees and discounts.</p>
+<div class="row"><label>Input tokens<input id="it" type="number" min="0" value="10000"></label><label>Output tokens<input id="ot" type="number" min="0" value="1000"></label>
+<label>Input rate<input id="ir" type="number" min="0" step="any" placeholder="USD / 1M"></label><label>Output rate<input id="or" type="number" min="0" step="any" placeholder="USD / 1M"></label><output id="cost">Enter rates</output></div></details><footer>Independent developer tool · Checks complete client and MCP exchanges. A pending call at the end is flagged. Other server tools and full API schema validation are outside scope. No keys or network required.</footer></main>
 <script>
 /*CHECK*/
 const $ = id => document.getElementById(id)
 const input = $('input')
-let report
+let report, previous
+function edit(value){
+  previous=input.value
+  input.value=value
+  $('undo').hidden=false
+  inspect()
+}
+$('undo').onclick=()=>{input.value=previous;previous=null;$('undo').hidden=true;inspect()}
+$('mode').onchange=inspect
+$('format').onclick=()=>{
+  try {edit(JSON.stringify(JSON.parse(input.value),null,2))} catch {inspect()}
+}
+$('repair').onclick=()=>{
+  $('preview').textContent=JSON.stringify(check.reorder(JSON.parse(input.value)),null,2)
+  $('review').hidden=false
+  $('repair').hidden=true
+}
+$('apply').onclick=()=>edit($('preview').textContent)
+$('cancel').onclick=inspect
+document.querySelector('details').oninput=()=>{
+  const nums=['it','ot','ir','or'].map(id=>$(id).valueAsNumber)
+  const [a,b,c,d]=nums, total=(a*c+b*d)/1e6
+  $('cost').textContent=nums.every(n=>Number.isFinite(n)&&n>=0)&&Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&Number.isFinite(total)?'$'+total.toFixed(6):'Check values'
+}
 function node(parent,tag,cls,text){
   const el=document.createElement(tag)
   el.className=cls
@@ -26,8 +66,15 @@ function node(parent,tag,cls,text){
 function inspect(){
   $('pairs').replaceChildren()
   $('issues').replaceChildren()
+  $('review').hidden=true
+  $('preview').textContent=''
+  $('repair').hidden=true
   let result
-  try {result=check(JSON.parse(input.value))}
+  try {
+    const data=JSON.parse(input.value)
+    result=check(data,$('mode').value)
+    $('repair').hidden=!result.issues.some(d=>d.text.startsWith('Move all tool results'))
+  }
   catch {result={calls:[],issues:[{path:'JSON',text:'Enter valid JSON. Check quotes, brackets and trailing commas.'}]}}
   const {calls,issues}=result
   report={calls:calls.length,issues}
@@ -36,8 +83,8 @@ function inspect(){
   if(!calls.length) $('pairs').textContent='No client tool calls detected.'
   for(const c of calls.slice(0,100)){
     const row=node($('pairs'),'div','row call','')
-    node(row,'span','',c.name+' · '+c.id)
-    node(row,'small','',c.matched?'✓ Matched':'○ Missing')
+    node(row,'span','',c.kind+' / '+c.name+' · '+c.id)
+    node(row,'small',c.matched?'':'lost',c.matched?'✓ Matched':'○ Missing')
   }
   for(const d of issues.slice(0,100)){
     const box=node($('issues'),'div','warn','')
@@ -48,19 +95,28 @@ function inspect(){
   if(calls.length>100||issues.length>100) node($('issues'),'div','','Showing up to 100 per list. Save diagnostics for all issues.')
 }
 function sample(mode){
+  $('mode').value=mode==='request'?'request':'pairs'
   const tools=['weather','local_time'].map((name,i)=>({type:'tool_use',id:'call_'+(i+1),name,input:{city:'Mumbai'}}))
   const replies=tools.map((c,i)=>({type:'tool_result',tool_use_id:c.id,content:i?'14:30':'29°C'}))
   if(mode==='missing') replies.pop()
-  if(mode==='order') replies.unshift({type:'text',text:'Here are the results.'})
-  input.value=JSON.stringify([{role:'user',content:'Weather and time in Mumbai?'},{role:'assistant',content:tools},{role:'user',content:replies}],null,2)
+  if(mode==='order') replies.splice(1,0,{type:'text',text:'Here are the results.'})
+  let data=[{role:'user',content:'Weather and time in Mumbai?'},{role:'assistant',content:tools},{role:'user',content:replies}]
+  if(mode==='mcp') data=[{role:'user',content:'Check the weather.'},{role:'assistant',content:[
+    {...tools[0],type:'mcp_tool_use',server_name:'weather-service'},
+    {type:'mcp_tool_result',tool_use_id:'call_1',content:[{type:'text',text:'29°C'}],is_error:false}
+  ]}]
+  if(mode==='request') data={messages:data,max_tokens:0}
+  input.value=JSON.stringify(data,null,2)
+  previous=null
+  $('undo').hidden=true
   inspect()
 }
 $('examples').onchange=e=>{if(e.target.value)sample(e.target.value);e.target.value=''}
 $('load').onclick=()=>$('file').click()
-$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';if(file.size>2000000)return alert('Choose a JSON file under 2 MB.');input.value=await file.text();inspect()}
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';if(file.size>2000000)return alert('Choose a JSON file under 2 MB.');input.value=await file.text();previous=null;$('undo').hidden=true;inspect()}
 $('run').onclick=inspect
 $('clear').onclick=()=>{input.value='';input.focus();input.dispatchEvent(new Event('input'))}
-input.oninput=()=>{$('status').textContent='Ready to check';for(const id of ['count','issues','pairs'])$(id).replaceChildren()}
+input.oninput=()=>{previous=null;for(const id of ['undo','repair','review'])$(id).hidden=true;$('preview').textContent='';$('status').textContent='Ready to check';for(const id of ['count','issues','pairs'])$(id).replaceChildren()}
 $('save').onclick=()=>{
   inspect()
   const a=document.createElement('a')
@@ -69,5 +125,5 @@ $('save').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-sample('missing')
+sample('order')
 </script></html>

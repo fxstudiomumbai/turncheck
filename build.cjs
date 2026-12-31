@@ -3,3 +3,4 @@ fs.writeFileSync('Turncheck.html',fs.readFileSync('template.html','utf8').replac
 fs.mkdirSync('docs', {recursive:true})
 fs.copyFileSync('Turncheck.html','docs/index.html')
 fs.copyFileSync('LICENSE','docs/LICENSE.txt')
+fs.copyFileSync('check.cjs','integrations/vscode/check.cjs')

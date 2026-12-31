@@ -1,0 +1,31 @@
+[
+  {
+    "role": "user",
+    "content": "Check the weather."
+  },
+  {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "mcp_tool_use",
+        "id": "call_1",
+        "name": "weather",
+        "input": {
+          "city": "Mumbai"
+        },
+        "server_name": "weather-service"
+      },
+      {
+        "type": "mcp_tool_result",
+        "tool_use_id": "call_1",
+        "content": [
+          {
+            "type": "text",
+            "text": "29°C"
+          }
+        ],
+        "is_error": false
+      }
+    ]
+  }
+]

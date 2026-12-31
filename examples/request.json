@@ -1,0 +1,45 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Weather and time in Mumbai?"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call_1",
+          "name": "weather",
+          "input": {
+            "city": "Mumbai"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "call_2",
+          "name": "local_time",
+          "input": {
+            "city": "Mumbai"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "call_1",
+          "content": "29°C"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "call_2",
+          "content": "14:30"
+        }
+      ]
+    }
+  ],
+  "max_tokens": 0
+}
