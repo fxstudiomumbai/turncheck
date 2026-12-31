@@ -15,3 +15,7 @@ Accepts a messages array or a request containing one. Checks client tool_use and
 [Anthropic tool use documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)
 
 Independent project by FX Studio Mumbai.
+
+## License
+
+[MIT License](LICENSE) © 2026 FX Studio Mumbai.

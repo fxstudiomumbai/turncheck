@@ -1,2 +1,5 @@
 const fs = require('node:fs')
 fs.writeFileSync('Turncheck.html',fs.readFileSync('template.html','utf8').replace('/*CHECK*/',()=>fs.readFileSync('check.cjs','utf8')))
+fs.mkdirSync('docs', {recursive:true})
+fs.copyFileSync('Turncheck.html','docs/index.html')
+fs.copyFileSync('LICENSE','docs/LICENSE.txt')
