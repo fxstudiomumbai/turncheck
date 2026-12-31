@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Turncheck • Tool call inspector</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f3ee;color:#183632;margin:0;font:15px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:24px 4%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #ced4ce;padding-bottom:18px}b{font-size:21px;letter-spacing:-.7px}i{background:#174c43;color:#bdfa93;font: bold 20px monospace;padding:6px;border-radius:9px;margin-right:8px}small,code{font:12px monospace}small{color:#357161}h1{font:normal clamp(36px,5vw,60px)/1.08 Georgia;letter-spacing:-2px;margin:32px 0 10px}p{margin:5px 0 22px;color:#536961}button,select{font:inherit;font-weight:550;color:inherit;background:white;border:1px solid #ccd5ce;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover,select:hover{background:#e4f2df}section{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;margin:16px 0}article{background:white;border:1px solid #d6dbd5;border-radius:16px;padding:20px;min-width:0}article:first-child{background:#102e2c;color:white;display:flex;flex-direction:column}textarea{font:14px/1.55 monospace;color:#cdf0db;background:transparent;resize:vertical;width:100%;border:0;border-top:1px solid #375551;margin:16px 0;padding:14px 0;min-height:350px;flex:1}#run{background:#bdfa93;border:0;width:100%;color:#103b31;padding:13px}h2{font-size:18px;margin:0}h3{font-size:12px;letter-spacing:1.5px;margin-top:22px;color:#657871}.call{padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.warn,.pass{background:#fff1e5;padding:14px;border-radius:10px;margin:10px 0;color:#904117;font-size:14px}.pass{background:#e5f6eb;color:#18604f}code{display:block;font-weight:bold;margin-bottom:4px}footer{font-size:13px;color:#586c65}#clear{color:white;background:transparent;border:0} @media(max-width:740px){section{grid-template-columns:1fr}textarea{min-height:230px}}
+</style>
+<main><header><b><i>⇄</i> Turncheck</b><small>● LOCAL ONLY &nbsp; / &nbsp; FX Studio Mumbai</small></header>
+<h1>Trace your tool calls.</h1><p>Check a Claude Messages API request for missing, misplaced or repeated tool results.</p>
+<nav><select id="examples" aria-label="Load example"><option value="">Load example…</option><option value="missing">Missing result</option><option value="order">Wrong block order</option><option value="good">Valid parallel calls</option></select><div><input type="file" accept=".json" hidden id="file"><button id="load">Open JSON</button> <button id="save">Save diagnostics ↓</button></div></nav>
+<section><article><div class="row"><h2>Request JSON</h2><button id="clear">Clear ×</button></div>
+<textarea id="input" aria-label="Request JSON" spellcheck="false" autocomplete="off" placeholder="Paste a messages array or request object"></textarea><button id="run">Check request ↗</button></article>
+<article aria-live="polite"><div class="row"><h2 id="status">Results</h2><small id="count"></small></div><h3>CALL → RESULT</h3><div id="pairs"></div><h3>DIAGNOSTICS</h3><div id="issues"></div></article></section>
+<footer>Independent developer tool · Checks client tool pairing in complete requests. A pending call at the end is flagged. Server tools and full API schema validation are outside scope. No keys or network required.</footer></main>
+<script>
+/*CHECK*/
+const $ = id => document.getElementById(id)
+const input = $('input')
+let report
+function node(parent,tag,cls,text){
+  const el=document.createElement(tag)
+  el.className=cls
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function inspect(){
+  $('pairs').replaceChildren()
+  $('issues').replaceChildren()
+  let result
+  try {result=check(JSON.parse(input.value))}
+  catch {result={calls:[],issues:[{path:'JSON',text:'Enter valid JSON. Check quotes, brackets and trailing commas.'}]}}
+  const {calls,issues}=result
+  report={calls:calls.length,issues}
+  $('status').textContent=issues.length?issues.length+' issue'+(issues.length===1?'':'s')+' found':'No issues found'
+  $('count').textContent=calls.filter(c=>c.matched).length+' / '+calls.length+' matched'
+  if(!calls.length) $('pairs').textContent='No client tool calls detected.'
+  for(const c of calls.slice(0,100)){
+    const row=node($('pairs'),'div','row call','')
+    node(row,'span','',c.name+' · '+c.id)
+    node(row,'small','',c.matched?'✓ Matched':'○ Missing')
+  }
+  for(const d of issues.slice(0,100)){
+    const box=node($('issues'),'div','warn','')
+    node(box,'code','',d.path)
+    box.append(document.createTextNode(d.text))
+  }
+  if(!issues.length) node($('issues'),'div','pass',calls.length?'All calls have matching results in the expected position.':'No client tool pairs to check.')
+  if(calls.length>100||issues.length>100) node($('issues'),'div','','Showing up to 100 per list. Save diagnostics for all issues.')
+}
+function sample(mode){
+  const tools=['weather','local_time'].map((name,i)=>({type:'tool_use',id:'call_'+(i+1),name,input:{city:'Mumbai'}}))
+  const replies=tools.map((c,i)=>({type:'tool_result',tool_use_id:c.id,content:i?'14:30':'29°C'}))
+  if(mode==='missing') replies.pop()
+  if(mode==='order') replies.unshift({type:'text',text:'Here are the results.'})
+  input.value=JSON.stringify([{role:'user',content:'Weather and time in Mumbai?'},{role:'assistant',content:tools},{role:'user',content:replies}],null,2)
+  inspect()
+}
+$('examples').onchange=e=>{if(e.target.value)sample(e.target.value);e.target.value=''}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';if(file.size>2000000)return alert('Choose a JSON file under 2 MB.');input.value=await file.text();inspect()}
+$('run').onclick=inspect
+$('clear').onclick=()=>{input.value='';input.focus();input.dispatchEvent(new Event('input'))}
+input.oninput=()=>{$('status').textContent='Ready to check';for(const id of ['count','issues','pairs'])$(id).replaceChildren()}
+$('save').onclick=()=>{
+  inspect()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+  a.download='turncheck-report.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+sample('missing')
+</script></html>
